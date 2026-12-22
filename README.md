@@ -1,21 +1,22 @@
 # see-veo
 
-**Jaco Theron's Living CV** — a personal résumé reimagined as a playable, ink-on-paper
-document. A little Chrome-dino-style pixel runner walks and hops along the ground between
-section "flags"; a coin score + distance HUD tracks how much of the CV you've explored.
-Built as an installable Progressive Web App with React, TypeScript, Vite, and Tailwind CSS.
+**Jaco Theron's Living CV** — a personal résumé as an ink-on-paper side-scrolling
+platformer, with a plain reading page for anyone in a hurry. Built as an installable
+Progressive Web App with React, TypeScript, Vite, and Tailwind CSS.
 
 ## The experience
 
-- **One screen, six levels** — Profile, Work, Skills, Projects, Study, Contact. Each is a
-  flag on the ground; reaching a new one for the first time banks its coins.
-- **Navigate any way you like** — walk with `←` / `→`, `Space` to jump, or click a flag.
-- **Formal document, game soul** — Spectral serif body, Space Mono meta, Silkscreen pixel
-  HUD/flags, on warm paper with a single amber accent and a subtle CRT/paper texture.
-- **Score HUD** — coin score, persisted high score (`localStorage`), and walk distance.
-- **Sound** — tiny Web Audio blips on navigation/jump, toggleable (SFX ON/OFF).
-- **Motion- and print-safe** — respects `prefers-reduced-motion`; a clean printed CV
-  replaces the game shell when you export to PDF.
+- **One level, six zones** — Profile, Work, Skills, Projects, Study, Contact. Reach a
+  zone's flag to open that section as a card.
+- **Platforms, coins and ? blocks** — blocks reveal skill categories and projects, with a
+  link to each live project. No way to die or get stuck.
+- **Controls** — `←` `→` or `A` `D` to run; `Space`, `↑` or `W` to jump. On touch screens,
+  use the on-screen buttons. The section buttons under the header jump straight to a flag.
+- **Read CV** — shows the whole CV as one scrolling page; **Play game** returns.
+- **Score HUD** — score, high score (kept in `localStorage`) and distance.
+- **Sound** — Web Audio blips, toggleable (SFX ON/OFF).
+- **Motion- and print-safe** — respects `prefers-reduced-motion`; PDF export prints a
+  clean CV.
 
 ## Features
 
@@ -25,14 +26,10 @@ Built as an installable Progressive Web App with React, TypeScript, Vite, and Ta
   and honeypot + timing spam protection. Degrades gracefully when the API is unset/offline.
 - **PWA install** — installable on Chromium via `beforeinstallprompt`; an "Install app"
   button (or platform-specific "How to install" steps for Safari/Firefox/Samsung) lives in
-  the Contact level.
+  the Contact section.
 - **PWA update** — service worker with 60-minute update checks and a user-controlled
   refresh toast.
-- **Download as PDF** — `window.print()` swaps the game shell for a clean printed document.
-
-### Removed in this redesign
-- The embedded repo-tor activity charts and the on-screen debug banner are not part of the
-  new design. (`debugLog` remains as latent diagnosis infra behind the contact form.)
+- **Download as PDF** — `window.print()` swaps the game for a clean printed document.
 
 ## Project structure
 
@@ -45,11 +42,19 @@ src/
 ├── data/
 │   └── cv-data.ts             # All CV content + game section config (flags, coin values)
 ├── game/
-│   └── pixelRunnerEngine.ts   # Framework-agnostic canvas engine: runner, HUD, audio
+│   ├── level.ts               # Level layout built from cv-data
+│   ├── physics.ts             # Run, jump, collisions, game events
+│   ├── render.ts, sprites.ts  # Canvas drawing
+│   ├── audio.ts               # Blips
+│   └── platformerEngine.ts    # Frame loop, camera, zoom, HUD
 ├── components/
-│   ├── LivingCv.tsx           # Orchestrator: nav state, engine wiring, keyboard
-│   ├── CvHeader.tsx           # Document title + score/hi/distance HUD + SFX/PDF
-│   ├── CvGameStrip.tsx        # Canvas + clickable section flags (active/visited/coin)
+│   ├── LivingCv.tsx           # Orchestrator: cards, reading view, engine wiring
+│   ├── CvHeader.tsx           # Title + HUD + Read CV / SFX / PDF
+│   ├── CvLevelMap.tsx         # Section buttons
+│   ├── TouchControls.tsx      # On-screen run and jump
+│   ├── BlockReveal.tsx        # What a ? block holds
+│   ├── SectionCard.tsx        # Dialog opened by a flag
+│   ├── CvSectionContent.tsx   # Section by id
 │   ├── CvProfile / CvExperience / CvSkills / CvProjects / CvEducation / CvContact.tsx
 │   ├── CvSectionHeading.tsx   # Shared serif title + pixel eyebrow
 │   ├── CvPrintDoc.tsx         # Print-only clean CV
@@ -57,6 +62,8 @@ src/
 │   ├── InstallInstructionsModal.tsx
 │   └── UpdatePrompt.tsx
 ├── hooks/
+│   ├── useGameKeys.ts         # Keyboard play
+│   ├── useModalDialog.ts      # Dialog focus and Escape
 │   ├── usePWAInstall.ts       # Install prompt capture + browser detection
 │   └── usePWAUpdate.ts        # Service worker update detection
 ├── utils/
@@ -91,7 +98,7 @@ npm run dev
 ## Customizing
 
 Edit `src/data/cv-data.ts` to update all CV content and the game's section metadata
-(flag labels + coin values). Theme colors and fonts live in `src/index.css` / `src/fonts.css`.
+(flag labels + points). Theme colors and fonts live in `src/index.css` / `src/fonts.css`.
 
 ## Environment variables
 

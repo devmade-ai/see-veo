@@ -1,6 +1,6 @@
 // Requirement: Single source of truth for all CV content + the game's section config.
 // Approach: Content mirrors the "The Applicant" handoff design verbatim; section
-//   metadata (flag label + coin value) drives both the pixel-runner navigation and
+//   metadata (flag label + coin value) drives both the platformer level and
 //   the score HUD. Edit this one file to update the resume.
 // Alternatives considered:
 //   - Split content and game config into two files: Rejected — they are read together
@@ -14,10 +14,10 @@ export type SectionId =
   | 'education'
   | 'contact'
 
-/** One navigable "level" — a flag on the ground and a coin worth `coinValue`. */
+/** One zone of the level: a flag that opens the section and awards `coinValue`. */
 export interface SectionMeta {
   id: SectionId
-  /** Short label printed under the flag on the game strip. */
+  /** Short label on the flag and the level map. */
   flagLabel: string
   /** Points awarded the first time the visitor reaches this section. */
   coinValue: number
@@ -85,7 +85,7 @@ export interface CVData {
   education: EducationItem[]
 }
 
-// Order here defines walk order (← / →) and left-to-right flag placement.
+// Order here defines left-to-right zone placement in the level.
 export const sections: SectionMeta[] = [
   { id: 'profile', flagLabel: 'Profile', coinValue: 50 },
   { id: 'experience', flagLabel: 'Work', coinValue: 150 },

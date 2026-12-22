@@ -57,34 +57,18 @@
 
   /* ---- Motion tokens (respect prefers-reduced-motion via overrides below) ---- */
   --animate-doc-in: doc-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-coin-pop: coin-pop 0.6s ease-out forwards;
-  --animate-flag-wave: flag-wave 1.1s ease-in-out infinite;
-  --animate-caret: tw-caret 1s step-end infinite;
 }
 
 @keyframes doc-in {
   from { opacity: 0; transform: translateX(22px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes coin-pop {
-  0% { transform: translateY(0) scale(1); opacity: 1; }
-  100% { transform: translateY(-26px) scale(1.25); opacity: 0; }
-}
-@keyframes flag-wave {
-  0%, 100% { transform: skewX(0deg); }
-  50% { transform: skewX(-9deg); }
-}
-@keyframes tw-caret {
-  0%, 55% { opacity: 1; }
-  56%, 100% { opacity: 0; }
-}
-
 /* Requirement: Full-bleed paper canvas with no page scroll (the document stage
      scrolls internally); prevent white bleed into safe-area insets on notched phones.
    Approach: Paper background on html/body, body overflow hidden, tap-highlight off.
    Alternatives considered:
-     - Scroll on body: Rejected — the design fixes the header + game strip and scrolls
-       only the middle stage, so the body itself must not scroll */
+     - Scroll on body: Rejected — the design fixes the header and game area; cards and
+       the reading view scroll internally, so the body itself must not scroll */
 * { box-sizing: border-box; }
 
 html {
@@ -104,13 +88,13 @@ body {
 }
 
 /* Requirement: iOS safe areas (viewport-fit=cover + black-translucent status bar) must
-     paint paper/sky in the inset gutters without growing the 61px header row or
-     compressing the 122px game strip border box.
+     paint paper/sky in the inset gutters without growing the header row or
+     compressing the game area.
    Approach: One flex band per axis outside those rows inside [data-cv-root]; horizontal
      insets on the shell so landscape notch clears the document stage too.
    Alternatives considered:
      - padding on header/footer components: Rejected — mixes inset into the visible chrome
-       and steals height from the fixed strip/nav geometry */
+       and steals height from the game area */
 [data-cv-root] {
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
@@ -130,18 +114,17 @@ body {
 }
 
 /* Requirement: Touch targets are 44×44 CSS px on coarse pointers (WCAG 2.5.5)
-     while the painted control, the 61px header, and the 122px game strip stay
-     the size they are for a mouse.
+     while the painted control and the header stay the size they are for a mouse.
    Approach: an invisible ::before, no wider than the control, only under
-     pointer: coarse. .coarse-hit centers a 44px band (SFX, PDF, flags — the
-     spare padding is inside the header or the strip). .coarse-hit-down anchors
+     pointer: coarse. .coarse-hit centers a 44px band (header buttons — the
+     spare padding is inside the header). .coarse-hit-down anchors
      the same band toward the card padding under a VISIT link so it does not
      cover the description above it.
    Alternatives considered:
      - min-height: 44px on the control: Rejected — paints SFX/PDF taller and
        grows the header; on an inline link it does not enlarge the hit box.
-     - min-width on the layer: Rejected — flag columns already touch, and a
-       wider layer would steal the next flag. */
+     - min-width on the layer: Rejected — header buttons sit close, and a
+       wider layer would steal the neighbour's tap. */
 @media (pointer: coarse) {
   .coarse-hit,
   .coarse-hit-down {
@@ -173,16 +156,11 @@ body {
   border: 3px solid var(--color-background);
 }
 
-/* Reduced motion: no section slide-in, no looping game flourishes */
-@media (prefers-reduced-motion: reduce) {
-  .doc-anim { animation: none !important; }
-}
-
 /* Requirement: PDF export via the browser print dialog — swap the interactive game
      shell for a clean printed document.
    Approach: Hide the app root, show the print-only document, white page, no animation.
    Alternatives considered:
-     - Print the live game shell: Rejected — canvas HUD + fixed strip waste ink and
+     - Print the live game shell: Rejected — canvas + HUD waste ink and
        break pagination; a purpose-built print document reads as a proper CV */
 @media print {
   @page { margin: 0.6in; }

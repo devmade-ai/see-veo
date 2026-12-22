@@ -1,5 +1,5 @@
-// Requirement: Integration coverage for the game orchestrator — navigation (flags +
-//   arrow keys), the sound toggle, and PDF export.
+// Requirement: Integration coverage for the game orchestrator — section cards, the
+//   reading view, keyboard guards, the sound toggle, and PDF export.
 // Approach: Render LivingCv and scope queries to the on-screen game root ([data-cv-root])
 //   so the always-mounted print document (a sibling) doesn't create duplicate matches.
 //   The canvas engine no-ops under jsdom (null 2D context), so this exercises the React
@@ -26,30 +26,35 @@ function renderGame() {
 }
 
 describe('LivingCv', () => {
-  it('starts on the profile level', () => {
+  it('starts in the game with no card open', () => {
     const { root } = renderGame()
     expect(within(root).getByRole('heading', { level: 1 })).toHaveTextContent('Jaco Theron')
-    expect(within(root).getByText(/walk between sections/i)).toBeInTheDocument()
+    expect(within(root).queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('navigates to a section when its flag is clicked', async () => {
+  it('opens a section card from the level map and closes it', async () => {
     const user = userEvent.setup()
     const { root } = renderGame()
     await user.click(within(root).getByRole('button', { name: 'Work' }))
-    expect(within(root).getByText('Campaign Log')).toBeInTheDocument()
+    expect(within(root).getByRole('dialog', { name: 'Work' })).toHaveTextContent('Campaign Log')
+    await user.keyboard('{Escape}')
+    expect(within(root).queryByRole('dialog')).not.toBeInTheDocument()
     await user.click(within(root).getByRole('button', { name: 'Contact' }))
     expect(within(root).getByText('Final Stage')).toBeInTheDocument()
+    await user.click(within(root).getByRole('button', { name: 'Keep playing' }))
+    expect(within(root).queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('walks between sections with the arrow keys', async () => {
+  it('shows the whole CV as a page from "Read CV" and returns to the game', async () => {
     const user = userEvent.setup()
     const { root } = renderGame()
-    await user.keyboard('{ArrowRight}') // → experience
-    expect(within(root).getByText('Campaign Log')).toBeInTheDocument()
-    await user.keyboard('{ArrowRight}') // → skills
-    expect(within(root).getByText('Inventory')).toBeInTheDocument()
-    await user.keyboard('{ArrowLeft}') // ← experience
-    expect(within(root).getByText('Campaign Log')).toBeInTheDocument()
+    await user.click(within(root).getByRole('button', { name: 'Read CV' }))
+    for (const eyebrow of ['Campaign Log', 'Inventory', 'Side Quests', 'Unlocks', 'Final Stage']) {
+      expect(within(root).getByText(eyebrow)).toBeInTheDocument()
+    }
+    expect(within(root).queryByText(/reached the end of the level/i)).not.toBeInTheDocument()
+    await user.click(within(root).getByRole('button', { name: 'Play game' }))
+    expect(within(root).queryByText('Campaign Log')).not.toBeInTheDocument()
   })
 
   it('toggles the sound label', async () => {
@@ -93,15 +98,15 @@ describe('LivingCv', () => {
       expect(message).toHaveValue('please send me your cell phone number.')
     })
 
-    it('leaves the arrow keys to the caret instead of walking to another level', async () => {
+    it('leaves the arrow keys to the caret', async () => {
       const user = userEvent.setup()
       const root = await openContact(user)
 
       const name = within(root).getByLabelText('Name')
       await user.type(name, 'Jaco{ArrowLeft}{ArrowLeft}X')
 
-      expect(within(root).getByText('Final Stage')).toBeInTheDocument() // still on Contact
-      expect(name).toHaveValue('JaXco') // the caret moved, the runner did not
+      expect(within(root).getByRole('dialog', { name: 'Contact' })).toBeInTheDocument()
+      expect(name).toHaveValue('JaXco') // the caret moved, the card stayed open
     })
 
     it('lets Space activate a focused button', () => {
@@ -119,12 +124,12 @@ describe('LivingCv', () => {
       expect(fireEvent.keyDown(root, { key: ' ' })).toBe(false)
     })
 
-    it('keeps a half-written message when the visitor walks away and comes back', async () => {
+    it('keeps a half-written message when the visitor closes the card and comes back', async () => {
       const user = userEvent.setup()
       const root = await openContact(user)
 
       await user.type(within(root).getByLabelText('Message'), 'Half a thought')
-      await user.click(within(root).getByRole('button', { name: 'Work' }))
+      await user.click(within(root).getByRole('button', { name: 'Keep playing' }))
       expect(within(root).queryByLabelText('Message')).not.toBeInTheDocument()
 
       await user.click(within(root).getByRole('button', { name: 'Contact' }))

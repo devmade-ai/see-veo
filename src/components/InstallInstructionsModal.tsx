@@ -1,12 +1,9 @@
 // Requirement: Accessible modal for PWA install instructions on unsupported browsers
-// Approach: role="dialog", aria-modal, aria-labelledby, Escape key handler, and focus
-//   trap for screen reader and keyboard accessibility
-// Alternatives considered:
-//   - Headless UI dialog: Rejected — adds a dependency for a single modal
-//   - No focus trap: Rejected — keyboard users can Tab behind the modal, violating
-//     WCAG 2.1 SC 2.4.3 (Focus Order) for aria-modal="true" dialogs
+// Approach: role="dialog" + aria-modal; Escape, focus trap and focus restore come from
+//   useModalDialog.
 
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import { useModalDialog } from '../hooks/useModalDialog'
 
 interface InstallInstructionsModalProps {
   browser: string
@@ -23,55 +20,7 @@ export default function InstallInstructionsModal({
 }: InstallInstructionsModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
 
-  // Requirement: Restore focus to the trigger element when modal closes (WCAG 2.4.3)
-  // Approach: Capture activeElement on mount, restore on unmount
-  // Alternatives considered:
-  //   - Accept a ref prop from parent: Rejected — couples modal to opener implementation
-  const triggerRef = useRef<Element | null>(document.activeElement)
-  useEffect(() => {
-    const trigger = triggerRef.current
-    return () => {
-      if (trigger instanceof HTMLElement) trigger.focus()
-    }
-  }, [])
-
-  // Requirement: Escape key must close the modal (standard dialog behavior)
-  // Requirement: Focus must be trapped inside the modal while open
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose()
-        return
-      }
-
-      // Focus trap: cycle Tab focus within the dialog
-      if (e.key === 'Tab' && dialogRef.current) {
-        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        )
-        if (focusable.length === 0) return
-
-        const first = focusable[0]
-        const last = focusable[focusable.length - 1]
-
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault()
-          last.focus()
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault()
-          first.focus()
-        }
-      }
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-
-    // Auto-focus the close button so keyboard users land inside the modal
-    const closeBtn = dialogRef.current?.querySelector<HTMLElement>('button')
-    closeBtn?.focus()
-
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  useModalDialog(dialogRef, onClose)
 
   return (
     <div

@@ -14,7 +14,7 @@ import CvProjects from '../components/CvProjects'
 import CvEducation from '../components/CvEducation'
 import CvContact from '../components/CvContact'
 import CvHeader from '../components/CvHeader'
-import CvGameStrip from '../components/CvGameStrip'
+import CvLevelMap from '../components/CvLevelMap'
 import UpdatePrompt from '../components/UpdatePrompt'
 import { cvData, sections } from '../data/cv-data'
 
@@ -187,7 +187,8 @@ describe('UpdatePrompt', () => {
 describe('CvHeader', () => {
   it('renders the name, HUD and controls', () => {
     render(
-      <CvHeader name="Jaco Theron" soundOn onToggleSound={() => {}} onPrint={() => {}} />,
+      <CvHeader name="Jaco Theron" soundOn onToggleSound={() => {}} onPrint={() => {}}
+        reading={false} onToggleReading={() => {}} />,
     )
     expect(screen.getByText('Jaco Theron')).toBeInTheDocument()
     expect(screen.getByText('SFX ON')).toBeInTheDocument()
@@ -203,7 +204,8 @@ describe('CvHeader', () => {
     const onPrint = vi.fn()
     const user = userEvent.setup()
     render(
-      <CvHeader name="Jaco Theron" soundOn={false} onToggleSound={onToggleSound} onPrint={onPrint} />,
+      <CvHeader name="Jaco Theron" soundOn={false} onToggleSound={onToggleSound} onPrint={onPrint}
+        reading={false} onToggleReading={() => {}} />,
     )
     expect(screen.getByText('SFX OFF')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Toggle sound effects' }))
@@ -213,28 +215,17 @@ describe('CvHeader', () => {
   })
 })
 
-describe('CvGameStrip', () => {
-  it('renders a flag button per section and navigates on click', async () => {
-    const onNavigate = vi.fn()
+describe('CvLevelMap', () => {
+  it('renders a button per section and selects on click', async () => {
+    const onSelect = vi.fn()
     const user = userEvent.setup()
     render(
-      <CvGameStrip
-        sections={sections}
-        activeIndex={0}
-        isVisited={() => false}
-        poppingIndex={null}
-        onNavigate={onNavigate}
-      />,
+      <CvLevelMap sections={sections} activeIndex={0} isVisited={() => false} onSelect={onSelect} />,
     )
     for (const section of sections) {
-      const flag = screen.getByRole('button', { name: section.flagLabel })
-      expect(flag).toBeInTheDocument()
-      expect(flag.className).toContain('coarse-hit')
-      const label = [...flag.querySelectorAll('span')].find((span) => span.textContent === section.flagLabel)
-      if (section.id === 'projects') expect(label?.className).toContain('max-[360px]:tracking-[-0.06em]')
-      else expect(label?.className).not.toContain('max-[360px]:tracking-')
+      expect(screen.getByRole('button', { name: section.flagLabel }).className).toContain('min-h-11')
     }
     await user.click(screen.getByRole('button', { name: 'Projects' }))
-    expect(onNavigate).toHaveBeenCalledWith(3)
+    expect(onSelect).toHaveBeenCalledWith(3)
   })
 })

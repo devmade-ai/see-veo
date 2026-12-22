@@ -55,8 +55,8 @@ export default defineConfig({
         theme_color: THEME_INK,
         background_color: THEME_PAPER,
         display: 'standalone',
-        // The design is a phone-first, vertical document — advisory on mobile, ignored on desktop.
-        orientation: 'portrait',
+        // Either way up: reading suits portrait, the platformer has more room in landscape.
+        orientation: 'any',
         scope: '/',
         start_url: '/',
         prefer_related_applications: false,

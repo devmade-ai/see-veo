@@ -17,6 +17,8 @@ interface CvContactProps {
   showManualInstructions: boolean
   onShowInstructions: () => void
   onCheckForUpdates: () => Promise<UpdateCheckResult>
+  /** Set in the reading view, where the visitor has not played through a level. */
+  reading?: boolean
 }
 
 // Secondary "outline" link/button — squared, ink hairline, amber on hover.
@@ -47,6 +49,7 @@ export default function CvContact({
   showManualInstructions,
   onShowInstructions,
   onCheckForUpdates,
+  reading = false,
 }: CvContactProps) {
   const { personal } = cvData
   const [checkStatus, setCheckStatus] = useState<'idle' | 'checking' | UpdateCheckResult>('idle')
@@ -77,7 +80,7 @@ export default function CvContact({
       <CvSectionHeading title="Get in Touch" eyebrow="Final Stage" />
 
       <p className="max-w-[40rem] text-[1.0625rem] leading-[1.7] text-text">
-        You reached the end of the level. If you think I&rsquo;d be a good fit for what
+        {!reading && <>You reached the end of the level. </>}If you think I&rsquo;d be a good fit for what
         you&rsquo;re building, I&rsquo;d love to hear about it &mdash; drop me a line and
         I&rsquo;ll get back to you soon.
       </p>
@@ -140,11 +143,13 @@ export default function CvContact({
           : ''}
       </p>
 
+      {!reading && (
       <div className="mt-[34px] flex items-center gap-3 font-pixel text-[9px] uppercase tracking-[0.04em] text-text-dim">
         <span>Thanks for playing</span>
         <span className="h-px flex-1 bg-[rgba(43,33,24,0.18)]" />
         <span className="text-link">&#9733; &#9733; &#9733;</span>
       </div>
+      )}
     </section>
   )
 }

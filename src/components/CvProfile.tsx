@@ -1,6 +1,5 @@
 // Profile "level" — the CV masthead: name, title, contact meta, a signature quote,
-// a positioning paragraph, a stat strip, and the game control hint with a blinking
-// caret. Faithful port of the handoff's profile section.
+// a positioning paragraph and a stat strip.
 
 import { cvData } from '../data/cv-data'
 
@@ -21,7 +20,7 @@ export default function CvProfile() {
             {personal.title}
           </div>
         </div>
-        <div className="text-right font-mono text-[11.5px] leading-[1.9] text-text-muted">
+        <div className="text-right max-[560px]:text-left font-mono text-[11.5px] leading-[1.9] text-text-muted">
           <div>{personal.location}</div>
           <div>
             {/* Coarse pointers reflow each link to a 44px row. A hit layer on the
@@ -72,14 +71,6 @@ export default function CvProfile() {
         ))}
       </dl>
 
-      <p className="mt-6 font-pixel text-[9px] leading-[1.7] tracking-[0.01em] text-text-dim">
-        Use <span className="text-text">&larr; &rarr;</span> to walk between sections,{' '}
-        <span className="text-text">Space</span> to jump &mdash; or click a flag below.
-        <span
-          aria-hidden="true"
-          className="ml-1 inline-block h-[0.9em] w-[0.5em] translate-y-px bg-text-dim align-middle motion-safe:animate-caret"
-        />
-      </p>
     </section>
   )
 }
