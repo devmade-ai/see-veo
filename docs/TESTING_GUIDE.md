@@ -4,8 +4,12 @@
 
 - Hold `→`: the runner moves and the Profile card opens at the first flag.
 - Press `Escape`, then `Space`: the card closes and the runner jumps.
-- Jump from the step to the high ledge: its coins are collected.
-- Jump into a `?` block: a skill category or project appears; `VISIT` opens the project.
+- Press jump twice in Cape Town: the high coin trail is reachable.
+- Work: climb all five ledges; each shows its job.
+- Skills: walk onto a spring: the runner launches into the high block.
+- Projects: walk into the water: the runner returns to the dock. Ride a lift to the high crate.
+- Study: collect all five certificates; each shows its qualification.
+- Contact: the sky turns dark, fireworks show, and the mailbox opens the form.
 - Press a section button under the header: that card opens and the runner is at its flag.
 
 ## Phone or tablet

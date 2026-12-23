@@ -1,9 +1,9 @@
-// What a hit-block holds: a skill category or a project. Does not pause the game.
+// What a find holds: a skill, project, job or qualification. Does not pause the game.
 
-import type { Block } from '../game/level'
+import type { Reveal } from '../game/level'
 
 interface BlockRevealProps {
-  block: Block | null
+  block: Reveal | null
   onClose: () => void
 }
 

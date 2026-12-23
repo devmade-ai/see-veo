@@ -6,12 +6,17 @@ Progressive Web App with React, TypeScript, Vite, and Tailwind CSS.
 
 ## The experience
 
-- **One level, six zones** — Profile, Work, Skills, Projects, Study, Contact. Reach a
-  zone's flag to open that section as a card.
-- **Platforms, coins and ? blocks** — blocks reveal skill categories and projects, with a
-  link to each live project. No way to die or get stuck.
-- **Controls** — `←` `→` or `A` `D` to run; `Space`, `↑` or `W` to jump. On touch screens,
-  use the on-screen buttons. The section buttons under the header jump straight to a flag.
+- **One level, six stages** — reach a stage's flag to open that section as a card.
+  - **Profile:** Cape Town skyline and a high coin trail.
+  - **Work:** a career ladder, one ledge per job, oldest at the bottom.
+  - **Skills:** a workshop with springs and `?` blocks.
+  - **Projects:** a harbour with crates, water and lifts.
+  - **Study:** a library with a certificate for each qualification.
+  - **Contact:** a night sky, fireworks and a mailbox.
+- **No game over** — falling in the water only puts the runner back on the dock.
+- **Controls** — `←` `→` or `A` `D` to run; `Space`, `↑` or `W` to jump, twice to double
+  jump. On touch screens, use the on-screen buttons. The section buttons under the header
+  jump straight to a flag.
 - **Read CV** — shows the whole CV as one scrolling page; **Play game** returns.
 - **Score HUD** — score, high score (kept in `localStorage`) and distance.
 - **Sound** — Web Audio blips, toggleable (SFX ON/OFF).
@@ -42,9 +47,9 @@ src/
 ├── data/
 │   └── cv-data.ts             # All CV content + game section config (flags, coin values)
 ├── game/
-│   ├── level.ts               # Level layout built from cv-data
+│   ├── level.ts               # Stage layouts built from cv-data
 │   ├── physics.ts             # Run, jump, collisions, game events
-│   ├── render.ts, sprites.ts  # Canvas drawing
+│   ├── render.ts, scenery.ts, sprites.ts  # Canvas drawing
 │   ├── audio.ts               # Blips
 │   └── platformerEngine.ts    # Frame loop, camera, zoom, HUD
 ├── components/

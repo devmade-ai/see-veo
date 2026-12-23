@@ -1,5 +1,5 @@
 // Requirement: The CV is a full side-scrolling platformer: run and jump through one
-//   level, reach a flag to open that section as a card, bump blocks for skills and
+//   level, reach a flag to open that section as a card, explore themed stages to find jobs, skills,
 //   projects. A "Read CV" button is always there for visitors who do not want to play.
 // Approach: React owns what is on screen (open card, reading view, visited flags); the
 //   PlatformerEngine owns the frame loop and is driven imperatively.
@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cvData, sections, type SectionId } from '../data/cv-data'
-import type { Block } from '../game/level'
+import type { Reveal } from '../game/level'
 import { PlatformerEngine } from '../game/platformerEngine'
 import { useGameKeys } from '../hooks/useGameKeys'
 import BlockReveal from './BlockReveal'
@@ -25,7 +25,7 @@ export default function LivingCv(actions: AppActions) {
   const [reading, setReading] = useState(false)
   const [soundOn, setSoundOn] = useState(true)
   const [visited, setVisited] = useState<Set<SectionId>>(() => new Set())
-  const [block, setBlock] = useState<Block | null>(null)
+  const [block, setBlock] = useState<Reveal | null>(null)
   const [showHint, setShowHint] = useState(true)
 
   const rootRef = useRef<HTMLDivElement>(null)
@@ -68,7 +68,7 @@ export default function LivingCv(actions: AppActions) {
       isSoundOn: () => soundOnRef.current,
       prefersReducedMotion,
       onFlag: openSection,
-      onBlock: setBlock,
+      onReveal: setBlock,
       onFirstMove: () => setShowHint(false),
     })
     engineRef.current = engine
@@ -168,7 +168,7 @@ export default function LivingCv(actions: AppActions) {
                 </h1>
                 <p className="m-0 italic text-text-muted [@media(max-height:500px)]:hidden">{cvData.personal.title}</p>
                 <p className="mt-3 [@media(max-height:500px)]:mt-0 font-pixel text-[10px] leading-[1.9] text-text">
-                  Run to a flag to open it. Jump into ? blocks.
+                  Run to a flag to open it. Jump twice to go higher.
                   <span className="block pointer-coarse:hidden">
                     &larr; &rarr; to run, Space to jump
                   </span>

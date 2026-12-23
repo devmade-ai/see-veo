@@ -1,14 +1,14 @@
 // Requirement: A full side-scrolling platformer behind the CV.
 // Approach: The engine owns the frame loop, camera, score HUD and audio; the rules live
-//   in physics.ts and drawing in render.ts. React is told about flags and blocks through
+//   in physics.ts and drawing in render.ts. React is told about flags and finds through
 //   callbacks and owns what is on screen, so nothing re-renders at 60fps.
 // Alternatives considered:
 //   - Game state in React: Rejected — re-rendering the tree every frame is wasteful.
 
 import { Blipper } from './audio'
-import { buildLevel, type Block, type Level } from './level'
+import { buildLevel, type Level, type Reveal } from './level'
 import { createWorld, step, warpToFlag, type GameEvent, type Input, type World } from './physics'
-import { drawFrame, readPalette, type Palette } from './render'
+import { drawFrame, GROUND_OFFSET, readPalette, type Palette } from './render'
 
 export interface EngineOptions {
   /** Read live so toggling sound doesn't require re-creating the engine. */
@@ -16,14 +16,14 @@ export interface EngineOptions {
   /** When true: the camera snaps and nothing loops on its own. */
   prefersReducedMotion: boolean
   onFlag: (index: number) => void
-  onBlock: (block: Block) => void
+  onReveal: (content: Reveal) => void
   onFirstMove: () => void
 }
 
 const HI_STORAGE_KEY = 'jt-cv-hi'
 const COIN_POINTS = 10
-const BLOCK_POINTS = 20
-/** World height that must fit on screen: ground, blocks and the high ledge. */
+const FIND_POINTS = 20
+/** World height that must fit on screen: ground, a low block and a single jump. */
 const VIEW_HEIGHT = 240
 /** World width that is enough to see ahead; wider screens zoom in instead. */
 const VIEW_WIDTH = 560
@@ -55,6 +55,7 @@ export class PlatformerEngine {
   private cssWidth = 0
   private cssHeight = 0
   private camX = 0
+  private camY = 0
   private time = 0
   private last = 0
   private raf = 0
@@ -147,8 +148,14 @@ export class PlatformerEngine {
     return Math.max(0, Math.min(max, this.world.x - this.width * 0.4))
   }
 
+  /** Rises with the runner once they climb past the middle of the view. */
+  private cameraTargetY(): number {
+    return Math.max(0, this.world.y - (this.height - GROUND_OFFSET) * 0.45)
+  }
+
   private snapCamera(): void {
     this.camX = this.cameraTarget()
+    this.camY = this.cameraTargetY()
   }
 
   /** Checked every frame: covers rotation, address-bar changes and un-hiding. */
@@ -185,12 +192,13 @@ export class PlatformerEngine {
     const fromX = this.world.x
     if (!this.paused) {
       if (!reduced) this.time += dt
-      for (const event of step(this.world, this.input, this.level, dt)) this.handle(event)
+      for (const event of step(this.world, this.input, this.level, dt, !reduced)) this.handle(event)
     }
     this.dist += Math.abs(this.world.x - fromX) * 0.1
 
-    const target = this.cameraTarget()
-    this.camX = reduced ? target : this.camX + (target - this.camX) * Math.min(1, dt * 8)
+    const ease = reduced ? 1 : Math.min(1, dt * 8)
+    this.camX += (this.cameraTarget() - this.camX) * ease
+    this.camY += (this.cameraTargetY() - this.camY) * ease
 
     drawFrame(
       this.ctx,
@@ -200,6 +208,7 @@ export class PlatformerEngine {
         width: this.width,
         height: this.height,
         camX: this.camX,
+        camY: this.camY,
         time: this.time,
         moving: this.world.x !== fromX,
       },
@@ -211,16 +220,27 @@ export class PlatformerEngine {
   private handle(event: GameEvent): void {
     switch (event.type) {
       case 'jump':
-        this.blip(520)
+        this.blip(event.air ? 660 : 520)
+        break
+      case 'spring':
+        this.blip(780)
+        break
+      case 'splash':
+        this.blip(200)
+        break
+      case 'bump':
+        this.blip(300)
         break
       case 'coin':
         this.award(COIN_POINTS)
         this.blip(880)
         break
-      case 'block':
-        if (event.first) this.award(BLOCK_POINTS)
-        this.blip(event.first ? 740 : 300)
-        this.opts.onBlock(this.level.blocks[event.index])
+      case 'reveal':
+        if (event.first) {
+          this.award(FIND_POINTS)
+          this.blip(740)
+        }
+        this.opts.onReveal(event.content)
         break
       case 'flag':
         this.opts.onFlag(event.index)
